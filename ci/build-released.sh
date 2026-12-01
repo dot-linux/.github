@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds and installs packages that cutefishos/packaging builds from pinned
-# upstream release tarballs, such as cutefish-ghostty-vt, with the same
+# Builds and installs packages that dot-linux/packaging builds from pinned
+# upstream release tarballs, such as dot-ghostty-vt, with the same
 # scripts the package builds use. Tests of those packages are left to the
 # package builds.
 #
@@ -12,7 +12,7 @@ set -Eeuo pipefail
 export DEBIAN_FRONTEND=noninteractive
 apt-get install -y -q --no-install-recommends build-essential devscripts equivs minisign xz-utils
 
-git clone --quiet --depth 1 https://github.com/cutefishos/packaging.git packaging
+git clone --quiet --depth 1 https://github.com/dot-linux/packaging.git packaging
 git config --global --add safe.directory "*"
 
 for package in "$@"; do

@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       dependencies:
-        description: Cutefish repositories to build and install first, in build order
+        description: Dot repositories to build and install first, in build order
         type: string
         default: ''
       packages:
@@ -16,7 +16,7 @@ on:
         type: string
         default: ''
       released:
-        description: Packages of cutefishos/packaging built from upstream release tarballs, to build and install first
+        description: Packages of dot-linux/packaging built from upstream release tarballs, to build and install first
         type: string
         default: ''
 
@@ -43,15 +43,15 @@ jobs:
       - name: Check out the CI scripts
         uses: actions/checkout@v4
         with:
-          repository: cutefishos/.github
-          path: .cutefish-ci
+          repository: dot-linux/.github
+          path: .dot-ci
 
       - name: Install packages
-        run: .cutefish-ci/ci/install-packages.sh ${{ inputs.packages }}
+        run: .dot-ci/ci/install-packages.sh ${{ inputs.packages }}
 
       - name: Build the released packages
         if: inputs.released != ''
-        run: .cutefish-ci/ci/build-released.sh ${{ inputs.released }}
+        run: .dot-ci/ci/build-released.sh ${{ inputs.released }}
 
       - name: Check out ${{ github.event.repository.name }}
         uses: actions/checkout@v4
@@ -63,20 +63,20 @@ jobs:
           DEPENDENCIES: ${{ inputs.dependencies }}
         run: |
           for dependency in $DEPENDENCIES; do
-            git clone --quiet --depth 1 "https://github.com/cutefishos/$dependency.git" "src/$dependency"
+            git clone --quiet --depth 1 "https://github.com/dot-linux/$dependency.git" "src/$dependency"
           done
 
       # Skia takes most of the build; its sources and objects are kept until
       # the pinned revision or its build arguments change.
       - name: Restore Skia
         id: skia
-        if: hashFiles('src/cutefish-toolkit/scripts/fetch-skia.sh') != ''
+        if: hashFiles('src/dot-toolkit/scripts/fetch-skia.sh') != ''
         uses: actions/cache/restore@v4
         with:
           path: |
-            src/cutefish-toolkit/third_party/skia
-            build/cutefish-toolkit/skia
-          key: skia-${{ hashFiles('src/cutefish-toolkit/scripts/fetch-skia.sh', 'src/cutefish-toolkit/cmake/Skia.cmake') }}
+            src/dot-toolkit/third_party/skia
+            build/dot-toolkit/skia
+          key: skia-${{ hashFiles('src/dot-toolkit/scripts/fetch-skia.sh', 'src/dot-toolkit/cmake/Skia.cmake') }}
 
       - name: Restore the compiler cache
         uses: actions/cache/restore@v4
@@ -95,17 +95,17 @@ jobs:
           for test_project in $TEST_PROJECTS; do
             options+=(--test-project "$test_project")
           done
-          .cutefish-ci/ci/build.sh "${options[@]}" "${{ github.event.repository.name }}" $DEPENDENCIES
+          .dot-ci/ci/build.sh "${options[@]}" "${{ github.event.repository.name }}" $DEPENDENCIES
 
       - name: Save Skia
         if: >-
           always() && steps.skia.outcome == 'success' && steps.skia.outputs.cache-hit != 'true' &&
-          hashFiles('build/cutefish-toolkit/skia/libskia.a') != ''
+          hashFiles('build/dot-toolkit/skia/libskia.a') != ''
         uses: actions/cache/save@v4
         with:
           path: |
-            src/cutefish-toolkit/third_party/skia
-            build/cutefish-toolkit/skia
+            src/dot-toolkit/third_party/skia
+            build/dot-toolkit/skia
           key: ${{ steps.skia.outputs.cache-primary-key }}
 
       - name: Save the compiler cache

@@ -36,7 +36,7 @@ shift
 DEPENDENCIES=("$@")
 ROOT=$PWD
 JOBS=$(nproc)
-TEST_USER=cutefish-ci
+TEST_USER=dot-ci
 
 # Each test runs in user namespaces of its own with a fresh /run/user, the
 # build listing tests too. The runner's AppArmor otherwise leaves an
@@ -60,7 +60,7 @@ build_project() {
 
   echo "::group::$project"
 
-  # Skia (cutefish-toolkit) and PDFium (cutefish-framework), at their pinned revisions.
+  # Skia (dot-toolkit) and PDFium (dot-framework), at their pinned revisions.
   for fetch in "$src"/scripts/fetch-skia.sh "$src"/scripts/fetch-pdfium.sh; do
     if [[ -x "$fetch" ]]; then
       "$fetch"
@@ -114,12 +114,12 @@ echo "LANG=en_US.UTF-8" > /etc/default/locale
 ln -sf /usr/share/zoneinfo/Asia/Singapore /etc/localtime
 echo "Asia/Singapore" > /etc/timezone
 
-# The font settings a Cutefish session writes, which the text tests measure
+# The font settings a Dot session writes, which the text tests measure
 # against.
 fontconfig_dir=/home/$TEST_USER/.config/fontconfig/conf.d
 install -d -o "$TEST_USER" -g "$TEST_USER" "/home/$TEST_USER/.config" \
   "/home/$TEST_USER/.config/fontconfig" "$fontconfig_dir"
-install -m 644 -o "$TEST_USER" -g "$TEST_USER" "$(dirname "$0")/99-cutefish.conf" "$fontconfig_dir"
+install -m 644 -o "$TEST_USER" -g "$TEST_USER" "$(dirname "$0")/99-dot.conf" "$fontconfig_dir"
 
 status=0
 for dir in "${test_dirs[@]}"; do
